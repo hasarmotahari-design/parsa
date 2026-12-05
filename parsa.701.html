@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آلیاژها - علوم هفتم | محمد پارسا ترکمان</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: #05050f;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ============================================
+           LOADING SCREEN (FULL)
+           ============================================ */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at 50% 50%, #0d1030 0%, #05050f 70%, #000 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        #loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Loader atoms */
+        .atom {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            animation: spin 8s linear infinite;
+        }
+
+        .atom::before, .atom::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffd700, #ff8c00);
+            box-shadow: 0 0 20px #ffd700, 0 0 40px rgba(255, 140, 0, 0.5);
+            transform: translate(-50%, -50%);
+        }
+
+        .atom::before { width: 8px; height: 8px; }
+        .atom::after { width: 4px; height: 4px; opacity: 0.8; }
+
+        .atom1 { width: 180px; height: 180px; animation-duration: 6s; }
+        .atom2 { width: 280px; height: 280px; animation-duration: 9s; animation-direction: reverse; }
+        .atom3 { width: 380px; height: 380px; animation-duration: 14s; }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-core {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff8d0, #ffd700 40%, #b8860b 80%, #6b4a00);
+            box-shadow:
+                0 0 40px rgba(255, 215, 0, 0.9),
+                0 0 80px rgba(255, 140, 0, 0.6),
+                inset -10px -10px 30px rgba(0, 0, 0, 0.6),
+                inset 10px 10px 30px rgba(255, 255, 200, 0.4);
+            animation: corePulse 2s ease-in-out infinite;
+            z-index: 3;
+            position: relative;
+        }
+
+        @keyframes corePulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(255, 215, 0, 0.9), 0 0 80px rgba(255, 140, 0, 0.6); }
+            50% { transform: scale(1.08); box-shadow: 0 0 60px rgba(255, 215, 0, 1), 0 0 120px rgba(255, 140, 0, 0.8); }
+        }
+
+        .loader-title {
+            position: absolute;
+            bottom: 22%;
+            text-align: center;
+            z-index: 4;
+            animation: fadeUp 1s ease 0.3s both;
+        }
+
+        .loader-title h2 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .loader-title p {
+            font-size: 0.85rem;
+            color: #8899bb;
+            margin-top: 6px;
+        }
+
+        .loader-bar {
+            position: absolute;
+            bottom: 16%;
+            width: 240px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 4;
+        }
+
+        .loader-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ffd700, #ff8c00, #ffd700);
+            background-size: 200% 100%;
+            border-radius: 10px;
+            animation: barFill 2.5s ease forwards, shimmer 1.5s linear infinite;
+        }
+
+        @keyframes barFill {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Floating dots on loader */
+        .dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ffd700;
+            animation: floatDot 3s ease-in-out infinite;
+        }
+
+        @keyframes floatDot {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.3; }
+            50% { transform: translateY(-30px) scale(1.5); opacity: 1; }
+        }
+
+        /* ============================================
+           MAIN CANVAS
+           ============================================ */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .main-wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 25px 30px 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ============================================
+           HEADER
+           ============================================ */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            perspective: 800px;
+            animation: fadeUp 0.8s ease 0.1s both;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffd700, #ff8c00, #ff4500, #ffd700);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: goldShimmer 3s ease-in-out infinite;
+            text-shadow: 0 0 40px rgba(255, 215, 0, 0.3);
+            letter-spacing: 2px;
+            line-height: 1.3;
+        }
+
+        @keyframes goldShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .header .sub {
+            font-size: 1.15rem;
+            color: #aac8ff;
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .header .sub span { color: #ffd966; font-weight: 700; }
+
+        .header .class-info {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px 12px;
+        }
+
+        .header .class-info span {
+            font-size: 0.85rem;
+            background: rgba(255, 215, 0, 0.06);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            padding: 5px 16px;
+            border-radius: 30px;
+            backdrop-filter: blur(6px);
+            color: #d0dbe8;
+            transition: 0.3s;
+        }
+
+        .header .class-info span:hover {
+            background: rgba(255, 215, 0, 0.14);
+            border-color: rgba(255, 215, 0, 0.5);
+            color: #ffd966;
+            transform: translateY(-2px);
+        }
+
+        /* ============================================
+           CARD GRID
+           ============================================ */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 26px;
+            width: 100%;
+            perspective: 1200px;
+        }
+
+        .card-3d {
+            background: rgba(18, 26, 52, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            border-radius: 22px;
+            padding: 26px 22px;
+            box-shadow: 0 25px 50px -15px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+            will-change: transform;
+            animation: cardIn 0.7s ease both;
+        }
+
+        .card-3d:nth-child(1) { animation-delay: 0.05s; }
+        .card-3d:nth-child(2) { animation-delay: 0.10s; }
+        .card-3d:nth-child(3) { animation-delay: 0.15s; }
+        .card-3d:nth-child(4) { animation-delay: 0.20s; }
+        .card-3d:nth-child(5) { animation-delay: 0.25s; }
+        .card-3d:nth-child(6) { animation-delay: 0.30s; }
+        .card-3d:nth-child(7) { animation-delay: 0.35s; }
+        .card-3d:nth-child(8) { animation-delay: 0.40s; }
+        .card-3d:nth-child(9) { animation-delay: 0.45s; }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-3d::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 215, 0, 0.08), transparent 50%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card-3d:hover::before { opacity: 1; }
+
+        .card-3d:hover {
+            box-shadow:
+                0 40px 80px -15px rgba(255, 215, 0, 0.2),
+                0 0 60px rgba(255, 215, 0, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 215, 0, 0.4);
+        }
+
+        .card-3d .icon {
+            font-size: 2.4rem;
+            margin-bottom: 12px;
+            display: block;
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.4));
+            transform: translateZ(30px);
+        }
+
+        .card-3d h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #ffd966;
+            margin-bottom: 10px;
+            transform: translateZ(20px);
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.15);
+        }
+
+        .card-3d p {
+            font-size: 0.92rem;
+            line-height: 1.95;
+            color: #cfdae8;
+            transform: translateZ(10px);
+            text-align: justify;
+        }
+
+        .card-3d .highlight {
+            color: #ffd966;
+            font-weight: 700;
+        }
+
+        .card-3d .badge {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 5px 16px;
+            border-radius: 30px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: rgba(255, 215, 0, 0.12);
+            color: #ffd966;
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            transform: translateZ(25px);
+        }
+
+        .card-full {
+            grid-column: 1 / -1;
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        .footer {
+            margin-top: 45px;
+            text-align: center;
+            font-size: 0.95rem;
+            color: #8899bb;
+            border-top: 1px solid rgba(255, 215, 0, 0.12);
+            padding-top: 25px;
+            width: 100%;
+            animation: fadeUp 1s ease 0.6s both;
+        }
+
+        .footer .name {
+            color: #ffd966;
+            font-weight: 700;
+            font-size: 1.15rem;
+            display: inline-block;
+            animation: glowPulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { text-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
+            50% { text-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 215, 0, 0.4); }
+        }
+
+        .footer .school { color: #aac8ff; }
+
+        /* ============================================
+           SCROLLBAR
+           ============================================ */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #05050f; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ffd700, #ff8c00);
+            border-radius: 10px;
+        }
+        ::selection {
+            background: rgba(255, 215, 0, 0.35);
+            color: #fff;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 900px) {
+            .header h1 { font-size: 2.3rem; }
+        }
+
+        @media (max-width: 768px) {
+            .main-wrapper { padding: 18px 15px 50px; }
+            .header h1 { font-size: 1.85rem; }
+            .header .sub { font-size: 0.98rem; }
+            .header .class-info span { font-size: 0.76rem; padding: 4px 12px; }
+            .cards-container { gap: 18px; }
+            .card-3d { padding: 20px 16px; }
+            .card-3d h2 { font-size: 1.18rem; }
+            .card-3d p { font-size: 0.86rem; }
+            .atom1 { width: 130px; height: 130px; }
+            .atom2 { width: 200px; height: 200px; }
+            .atom3 { width: 280px; height: 280px; }
+            .loader-core { width: 70px; height: 70px; }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1.5rem; letter-spacing: 1px; }
+            .card-3d .icon { font-size: 1.9rem; }
+            .loader-bar { width: 180px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============ LOADER ============ -->
+    <div id="loader">
+        <div class="atom atom1"></div>
+        <div class="atom atom2"></div>
+        <div class="atom atom3"></div>
+        <div class="loader-core"></div>
+
+        <div class="loader-title">
+            <h2>آلیاژها</h2>
+            <p>علوم هفتم | محمد پارسا ترکمان</p>
+        </div>
+
+        <div class="loader-bar">
+            <div class="loader-bar-fill"></div>
+        </div>
+    </div>
+
+    <!-- ============ BACKGROUND CANVAS ============ -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <div class="main-wrapper">
+
+        <header class="header">
+            <h1>✨ آلیاژها ✨</h1>
+            <div class="sub">درس ششم علوم هفتم | <span>فلزها و آلیاژها</span></div>
+            <div class="class-info">
+                <span>🏫 دبیرستان زنده‌یاد بهرام وطن‌خواه</span>
+                <span>📚 کلاس ۷۰۱</span>
+                <span>👤 محمد پارسا ترکمان</span>
+            </div>
+        </header>
+
+        <main class="cards-container">
+
+            <div class="card-3d">
+                <span class="icon">🧪</span>
+                <h2>آلیاژ چیست؟</h2>
+                <p><span class="highlight">آلیاژ</span> مخلوطی از دو یا چند فلز یا فلز با نافلز است که برای بهبود خواص فلز اصلی ساخته می‌شود. آلیاژها معمولاً <span class="highlight">سخت‌تر، مقاوم‌تر و زیباتر</span> از فلزهای خالص هستند.</p>
+                <div class="badge">🔬 مفهوم پایه</div>
+            </div>
+
+            <div class="card-3d">
+                <span class="icon">🔩</span>
+                <h2>چرا آلیاژ می‌سازیم؟</h2>
+                <p>فلزهای خالص معمولاً <span class="highlight">نرم</span> هستند و به‌راحتی تغییر شکل می‌دهند. با افزودن فلزات دیگر، <span class="highlight">سختی، استحکام، مقاومت به خوردگی</span> و حتی رنگ و درخشش فلز تغییر می‌کند.</p>
+                <div class="badge">💡 هدف ساخت</div>
+            </div>
+
+            <div class="card-3d">
+                <span class="icon">⚙️</span>
+                <h2>فولاد</h2>
+                <p><span class="highlight">آهن + کربن</span> = فولاد. این آلیاژ پرکاربردترین آلیاژ جهان است. با تغییر مقدار کربن، فولادهای مختلفی ساخته می‌شود: از فولاد نرم تا فولاد سخت و مقاوم.</p>
+                <div class="badge">🏗️ پرمصرف‌ترین آلیاژ</div>
+            </div>
+
+            <div class="card-3d">
+                <span class="icon">🥉</span>
+                <h2>برنز</h2>
+                <p><span class="highlight">مس + قلع</span> = برنز. یکی از قدیمی‌ترین آلیاژهای ساخته‌شده توسط انسان. برنز <span class="highlight">سخت‌تر از مس</span> است و در ساخت مجسمه، زنگ و ابزار استفاده می‌شود.</p>
+                <div class="badge">📜 تاریخی</div>
+            </div>
+
+            <div class="card-3d">
+                <span class="icon">🥇</span>
+                <h2>برنج</h2>
+                <p><span class="highlight">مس + روی</span> = برنج. این آلیاژ <span class="highlight">رنگ طلایی</span> دارد و در ساخت زیورآلات، شیرآلات و سازهای موسیقی (مثل سنج) کاربرد فراوان دارد.</p>
+                <div class="badge">🎺 موسیقی و تزئین</div>
+            </div>
+
+            <div class="card-3d">
+                <span class="icon">🔧</span>
+                <h2>آلومینیوم آلیاژی</h2>
+                <p>آلومینیوم خالص نرم است، اما با افزودن <span class="highlight">مس، منیزیم یا روی</span> به آن، آلیاژهای <span class="highlight">سبک و مقاوم</span> می‌سازند که در صنایع هواپیماسازی و خودروسازی استفاده می‌شوند.</p>
+                <div class="badge">✈️ سبک و مقاوم</div>
+            </div>
+
+            <div class="card-3d">
+                <span class="icon">🪙</span>
+                <h2>مونل</h2>
+                <p><span class="highlight">نیکل + مس</span> = مونل. این آلیاژ <span class="highlight">مقاومت بسیار بالایی</span> در برابر خوردگی و زنگ‌زدگی دارد و در صنایع دریایی و شیمیایی استفاده می‌شود.</p>
+                <div class="badge">🌊 مقاوم به خوردگی</div>
+            </div>
+
+            <div class="card-3d">
+                <span class="icon">💎</span>
+                <h2>طلای ۱۸ عیار</h2>
+                <p>طلای خالص بسیار نرم است. با افزودن <span class="highlight">مس و نقره</span> به طلا، آلیاژ <span class="highlight">طلای ۱۸ عیار</span> ساخته می‌شود که هم سخت‌تر است و هم برای ساخت جواهرات مناسب‌تر.</p>
+                <div class="badge">💍 جواهرسازی</div>
+            </div>
+
+            <div class="card-3d card-full">
+                <span class="icon">📌</span>
+                <h2>جمع‌بندی مهم</h2>
+                <p>آلیاژها با <span class="highlight">ترکیب فلزها</span> ساخته می‌شوند تا خواصی مانند <span class="highlight">سختی، استحکام، مقاومت به زنگ‌زدگی، رنگ و درخشش</span> را بهبود بخشند. از فولاد و برنز گرفته تا طلای ۱۸ عیار، همه در زندگی روزمره ما حضور دارند.<br><br><span class="highlight">نکته مهم:</span> در آلیاژ، فلز اصلی (مثل آهن در فولاد) خواص خود را حفظ می‌کند، اما فلز یا نافلز افزوده‌شده خواص جدیدی به آن می‌دهد.</p>
+                <div class="badge">🧠 نکته امتحانی</div>
+            </div>
+
+        </main>
+
+        <footer class="footer">
+            ساخته شده توسط <span class="name">محمد پارسا ترکمان</span> | کلاس ۷۰۱
+            <br>
+            <span class="school">دبیرستان زنده‌یاد بهرام وطن‌خواه</span>
+        </footer>
+
+    </div>
+
+    <script>
+        /* ===================================================
+           LOADER — hides after page ready + progress bar
+           =================================================== */
+        window.addEventListener('load', () => {
+                        setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 2800);
+        });
+
+        /* ===================================================
+           3D PARTICLE BACKGROUND — smooth, performant
+           =================================================== */
+        (function () {
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d', { alpha: true });
+
+            let W, H, DPR;
+            let particles = [];
+            let mouse = { x: 0.5, y: 0.5, active: false };
+            let rotX = 0, rotY = 0, targetRotX = 0, targetRotY = 0;
+
+            const P_COUNT = window.innerWidth < 768 ? 70 : 120;
+            const CONN_DIST = 150;
+            const FOV = 620;
+
+            const PALETTE = [
+                [255, 215, 0],
+                [255, 140, 0],
+                [100, 180, 255],
+                [200, 220, 255],
+                [255, 200, 100]
+            ];
+
+            function resize() {
+                DPR = Math.min(window.devicePixelRatio || 1, 2);
+                W = window.innerWidth;
+                H = window.innerHeight;
+                canvas.width = W * DPR;
+                canvas.height = H * DPR;
+                canvas.style.width = W + 'px';
+                canvas.style.height = H + 'px';
+                ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+            }
+
+            class Particle {
+                constructor() {
+                    this.ox = Math.random();
+                    this.oy = Math.random();
+                    this.oz = (Math.random() - 0.5) * 0.9;
+                    this.vx = (Math.random() - 0.5) * 0.0007;
+                    this.vy = (Math.random() - 0.5) * 0.0007;
+                    this.vz = (Math.random() - 0.5) * 0.0004;
+                    this.radius = Math.random() * 2.4 + 1.2;
+                    this.color = PALETTE[(Math.random() * PALETTE.length) | 0];
+                    this.alpha = Math.random() * 0.45 + 0.3;
+                    this.phase = Math.random() * Math.PI * 2;
+                }
+
+                update(t) {
+                    this.ox += this.vx;
+                    this.oy += this.vy;
+                    this.oz += this.vz;
+
+                    if (this.ox < -0.1) this.ox = 1.1;
+                    if (this.ox > 1.1) this.ox = -0.1;
+                    if (this.oy < -0.1) this.oy = 1.1;
+                    if (this.oy > 1.1) this.oy = -0.1;
+                    if (this.oz < -0.7) this.oz = 0.7;
+                    if (this.oz > 0.7) this.oz = -0.7;
+
+                    this.ox += Math.sin(t * 0.0004 + this.phase) * 0.00004;
+                    this.oy += Math.cos(t * 0.00035 + this.phase * 1.3) * 0.00004;
+                }
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < P_COUNT; i++) particles.push(new Particle());
+            }
+
+            function draw(t) {
+                rotX += (targetRotX - rotX) * 0.05;
+                rotY += (targetRotY - rotY) * 0.05;
+
+                ctx.clearRect(0, 0, W, H);
+
+                const bg = ctx.createRadialGradient(
+                    W * 0.5 + rotY * 220,
+                    H * 0.4 + rotX * 180,
+                    0,
+                    W * 0.5, H * 0.5, Math.max(W, H) * 0.9
+                );
+                bg.addColorStop(0, '#0d1130');
+                bg.addColorStop(0.55, '#070a20');
+                bg.addColorStop(1, '#03030c');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const cx = W / 2;
+                const cy = H / 2;
+                const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+                const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+
+                const screen = [];
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.update(t);
+
+                    let x3 = (p.ox - 0.5) * 2.2;
+                    let y3 = (p.oy - 0.5) * 2.2;
+                    let z3 = p.oz * 2.0;
+
+                    const x1 = x3 * cosY - z3 * sinY;
+                    const z1 = x3 * sinY + z3 * cosY;
+                    const y1 = y3 * cosX - z1 * sinX;
+                    const z2 = y3 * sinX + z1 * cosX;
+
+                    const scale = FOV / (FOV + z2 * 200 + 220);
+                    if (scale <= 0) continue;
+
+                    screen.push({
+                        x: cx + x1 * scale * 340,
+                        y: cy + y1 * scale * 340,
+                        color: p.color,
+                        radius: p.radius * scale * 1.3,
+                        alpha: Math.min(1, p.alpha * scale * 1.2 + 0.08)
+                    });
+                }
+
+                for (let i = 0; i < screen.length; i++) {
+                    const a = screen[i];
+                    for (let j = i + 1; j < screen.length; j++) {
+                        const b = screen[j];
+                        const dx = a.x - b.x;
+                        const dy = a.y - b.y;
+                        const dist2 = dx * dx + dy * dy;
+                        if (dist2 < CONN_DIST * CONN_DIST) {
+                            const dist = Math.sqrt(dist2);
+                            const opacity = (1 - dist / CONN_DIST) * 0.22 * Math.min(a.alpha, b.alpha);
+                            const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+                            grad.addColorStop(0, `rgba(255, 215, 0, ${opacity * 1.3})`);
+                            grad.addColorStop(1, `rgba(100, 180, 255, ${opacity})`);
+                            ctx.strokeStyle = grad;
+                            ctx.lineWidth = 0.7;
+                            ctx.beginPath();
+                            ctx.moveTo(a.x, a.y);
+                            ctx.lineTo(b.x, b.y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                for (let i = 0; i < screen.length; i++) {
+                    const p = screen[i];
+                    const [r, g, b] = p.color;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius * 3.6, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha * 0.12})`;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha})`;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(p.x - p.radius * 0.25, p.y - p.radius * 0.25, p.radius * 0.35, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha * 0.55})`;
+                    ctx.fill();
+                }
+
+                if (mouse.active) {
+                    const mx = mouse.x * W;
+                    const my = mouse.y * H;
+                    const rg = ctx.createRadialGradient(mx, my, 0, mx, my, 200);
+                    rg.addColorStop(0, 'rgba(255, 215, 0, 0.05)');
+                    rg.addColorStop(0.6, 'rgba(100, 180, 255, 0.025)');
+                    rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = rg;
+                    ctx.fillRect(0, 0, W, H);
+                }
+
+                requestAnimationFrame(draw);
+            }
+
+            window.addEventListener('resize', resize);
+
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = e.clientX / W;
+                mouse.y = e.clientY / H;
+                mouse.active = true;
+                targetRotY = (mouse.x - 0.5) * 0.5;
+                targetRotX = (mouse.y - 0.5) * 0.35;
+            });
+
+            window.addEventListener('mouseleave', () => {
+                mouse.active = false;
+                targetRotX = 0;
+                targetRotY = 0;
+            });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!e.touches[0]) return;
+                mouse.x = e.touches[0].clientX / W;
+                mouse.y = e.touches[0].clientY / H;
+                mouse.active = true;
+                targetRotY = (mouse.x - 0.5) * 0.5;
+                targetRotX = (mouse.y - 0.5) * 0.35;
+            }, { passive: true });
+
+            window.addEventListener('touchend', () => {
+                mouse.active = false;
+                targetRotX = 0;
+                targetRotY = 0;
+            });
+
+            resize();
+            initParticles();
+            requestAnimationFrame(draw);
+        })();
+
+        /* ===================================================
+           3D CARD TILT
+           =================================================== */
+        (function () {
+            const cards = document.querySelectorAll('.card-3d');
+
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const r = card.getBoundingClientRect();
+                    const x = e.clientX - r.left;
+                    const y = e.clientY - r.top;
+                    const px = x / r.width;
+                    const py = y / r.height;
+
+                    const rotateY = (px - 0.5) * 14;
+                    const rotateX = (0.5 - py) * 12;
+
+                    card.style.transform = `rotateY(${rotateY}deg) rotateX(${rotateX}deg) scale(1.02)`;
+                    card.style.setProperty('--mx', `${px * 100}%`);
+                    card.style.setProperty('--my', `${py * 100}%`);
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'rotateY(0deg) rotateX(0deg) scale(1)';
+                    card.style.setProperty('--mx', '50%');
+                    card.style.setProperty('--my', '50%');
+                });
+
+                card.addEventListener('touchstart', () => {
+                    card.style.transform = 'rotateY(0deg) rotateX(0deg) scale(1)';
+                }, { passive: true });
+            });
+        })();
+    </script>
+</body>
+</html>
